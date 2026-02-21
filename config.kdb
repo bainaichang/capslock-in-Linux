@@ -1,0 +1,80 @@
+;; 定义所有物理按键
+(defsrc
+  esc  f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12
+  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
+  tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
+  caps a    s    d    f    g    h    j    k    l    ;    '    ret
+  lsft z    x    c    v    b    n    m    ,    .    /    rsft
+  lctl lmet lalt         spc              ralt rmet rctl
+)
+
+(defalias
+  ;; CapsLock 轻按（<200ms）发送 Ctrl+Space，长按（>=200ms）激活 caps-layer 层
+  caps-layer (tap-hold 200 200 C-Space (layer-while-held caps-layer))
+  ;; 加上lalt 变成 caps-lalt-layer
+  caps-lalt-layer (layer-while-held caps-lalt-layer)
+  ;; 大写层
+  home home
+  end end
+  pgup pgup
+  pgdn pgdn
+  up up
+  down down
+  left left
+  right right
+  ret ret
+  lword (multi lctl left)
+  rword (multi lctl right)
+  sel-line (multi home lsft end) ;; 选中本行
+  sel-home (multi lsft home)   ;; 选中到行首
+  sel-end  (multi lsft end)    ;; 选中到行尾
+  sel-up  (multi lsft up)    ;; 向上选中
+  sel-down  (multi lsft down)    ;; 向下选中
+  sel-left  (multi lsft left)    ;; 向左选中
+  sel-right  (multi lsft right)    ;; 向右选中
+  sel-lword (multi lctl lsft left) ;; 向前选中一个单词
+  sel-rword (multi lctl lsft right) ;; 向后选中一个单词
+  sel-word (multi lctl left lsft right) ;; 选中当前单词
+  next-line (multi end ret)   ;; 向下新建一行
+  prev-line (multi end ret)   ;; 向上新建一行
+  del-line (multi end lsft home del) ;; 从当前行尾删除到行首
+  bspc bspc
+  del del
+  ;; Super
+  up-alt (macro up 15 up 15 up) ;; 向上三行
+)
+
+;; === Layer 1 (default) ===
+(deflayer layer1
+  esc  f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12
+  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
+  tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
+  @caps-layer a    s    d    f    g    h    j    k    l    ;    '    ret
+  lsft z    x    c    v    b    n    m    ,    .    /    rsft
+  lctl lmet lalt         spc              ralt rmet rctl
+)
+
+;; 按住 CapsLock 时激活的层
+(deflayer caps-layer
+  esc  f1   f2      f3   f4   f5   f6   f7   f8   f9   f10  f11  f12
+  grv _       _     _     _    _    _    _    _    _    _    _    _    @del-line
+  tab q       @bspc @up   @del    t       y           @sel-home @sel-up   @sel-end    @home [   ]  \
+  _   @lword  @left @down @right  @rword  @sel-lword  @sel-left @sel-down @sel-right  @end  '  @next-line
+  caps esc    x     c     v       b       n           m         @sel-word @sel-rword   /     rsft
+  lctl lmet @caps-lalt-layer         @ret              @caps-lalt-layer rmet rctl
+)
+
+;; 按住 CapsLock + lalt 时激活的层
+(deflayer caps-lalt-layer
+  esc  f1   f2      f3   f4   f5   f6   f7   f8   f9   f10  f11  f12
+  grv  1    2       3    4    5    6    7    8    9    0    -    =    bspc
+  tab  q    w       @up-alt    r    t    y    u    i    o    p    [    ]    \
+  _    a    @left   @down    @right    g    h    j    k    l    ;    '    ret
+  lsft z    x    c    v    b    n    m    ,    .    /    rsft
+  lctl lmet _         spc              ralt rmet rctl
+)
+
+(defcfg
+  icon-match-layer-name yes
+  tooltip-layer-changes yes
+)
